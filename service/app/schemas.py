@@ -6,10 +6,23 @@ from typing import Literal
 from pydantic import BaseModel, Field
 
 
+class Reference(BaseModel):
+    """Эталонное распределение оценок модели для мониторинга сдвига (PSI) в backend.
+
+    Доли уровней риска A-D на выборке разработки: границы уровней cuts (A < c1 <= B < c2 <= C < c3 <= D).
+    """
+
+    sample: str
+    size: int
+    cuts: list[float]
+    shares: dict[str, float]
+
+
 class ModelVersion(BaseModel):
     version: str
     trained_at: date | None = None
     stub: bool = False
+    reference: Reference | None = None
 
 
 class ModelsInfo(BaseModel):

@@ -17,7 +17,7 @@ import numpy as np
 import pandas as pd
 
 from .. import features
-from ..schemas import Buyer, PdResult, Reason
+from ..schemas import Buyer, PdResult, Reason, Reference
 from . import _pickle
 from .heuristic import BASE_PD_EXCLUDED_INDUSTRY, HeuristicPdModel
 from .pd.pd_features import LINES
@@ -49,8 +49,20 @@ def rfsd_region(region: str | None) -> str | None:
     return REGIONS.get(value, value)
 
 
+# Эталон для мониторинга (PSI): доли уровней A-D на out-of-fold прогнозах обучения, когорта 2022
+# (levels_train_oof.csv коллеги, ветка feature/SMF-34, ml/models/pd/out); границы - cuts модели 0,4 % / 1,5 % / 6 %.
+# Модель знает только компании с отчётностью: сравнивать с ним надо PD модели, а не базовый PD «мало данных».
+REFERENCE = Reference(
+    sample="pd-1.0: out-of-fold прогнозы обучения, когорта 2022",
+    size=174_351,
+    cuts=[0.004, 0.015, 0.06],
+    shares={"A": 0.625927, "B": 0.234825, "C": 0.095434, "D": 0.043814},
+)
+
+
 class TrainedPdModel:
     stub = False
+    reference = REFERENCE
 
     def __init__(self, model: PDModel):
         self.model = model

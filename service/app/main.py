@@ -56,7 +56,7 @@ def health() -> dict:
 def models() -> ModelsInfo:
     pd, delay = pd_model(), delay_model()
     return ModelsInfo(
-        pd=ModelVersion(version=pd.version, trained_at=pd.trained_at, stub=pd.stub),
+        pd=ModelVersion(version=pd.version, trained_at=pd.trained_at, stub=pd.stub, reference=getattr(pd, "reference", None)),
         delay=ModelVersion(version=delay.version, trained_at=delay.trained_at, stub=delay.stub),
         supported_delay_thresholds=SUPPORTED_THRESHOLDS,
     )
