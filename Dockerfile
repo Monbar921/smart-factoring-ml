@@ -7,11 +7,15 @@ ENV PYTHONUNBUFFERED=1 \
     PIP_DISABLE_PIP_VERSION_CHECK=1
 
 # libgomp1 - OpenMP для LightGBM (в slim-образе его нет)
-RUN apt-get update && apt-get install -y --no-install-recommends libgomp1 && rm -rf /var/lib/apt/lists/*
+# apt-get upgrade - исправления пакетов Debian, вышедшие после сборки базового образа: без них сканер образа (Trivy,
+# security-scan.yml) находит уязвимости с готовым исправлением (smart-factoring-backend docs/security.md)
+RUN apt-get update && apt-get upgrade -y && apt-get install -y --no-install-recommends libgomp1     && rm -rf /var/lib/apt/lists/*
 
 WORKDIR /app
 COPY requirements.txt .
-RUN pip install -r requirements.txt
+# pip после установки не нужен: в образе остались бы и его вложенные библиотеки (urllib3, msgpack, setuptools) с
+# уязвимостями, которые находит сканер образа, хотя сервис их не использует
+RUN pip install -r requirements.txt && pip uninstall -y pip
 
 COPY service/app ./app
 
