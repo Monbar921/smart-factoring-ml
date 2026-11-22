@@ -48,3 +48,7 @@ __pycache__/
 .pytest_cache/
 
 .venv313/
+
+# локальные настройки с паролями - в git не попадают
+.env
+.openidea
