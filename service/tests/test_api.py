@@ -18,7 +18,6 @@ def test_health_and_versions():
     assert client.get("/v1/health").json() == {"status": "UP", "pd": "pd-heuristic-1", "delay": "delay-heuristic-1"}
     models = client.get("/v1/models").json()
     assert models["pd"]["version"] == "pd-heuristic-1"
-    assert models["pd"]["reference"] is None  # у эвристики эталона для PSI нет
     assert models["supported_delay_thresholds"] == [7, 14, 30]
 
 

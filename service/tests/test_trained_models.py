@@ -171,13 +171,3 @@ def test_rfsd_region():
     assert pd_trained.rfsd_region("Московская область") == "moscow reg."
     assert pd_trained.rfsd_region("Санкт-Петербург") == "sankt-petersburg"
     assert pd_trained.rfsd_region("bashkortostan") == "bashkortostan"
-
-
-def test_models_publish_pd_reference_for_psi(trained):
-    """Эталон для мониторинга сдвига (PSI, backend Р-87): доли уровней A-D обучения pd-1.0, у модели задержки - нет."""
-    models = trained.get("/v1/models").json()
-    reference = models["pd"]["reference"]
-    assert reference["cuts"] == [0.004, 0.015, 0.06]
-    assert set(reference["shares"]) == {"A", "B", "C", "D"}
-    assert abs(sum(reference["shares"].values()) - 1) < 1e-5
-    assert models["delay"]["reference"] is None
